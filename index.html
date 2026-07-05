@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>온라인 마니또 확인 시스템</title>
+<style>
+  :root {
+    --bg1: #ffe6f0;
+    --bg2: #e6f0ff;
+    --bg3: #fff5d6;
+    --card: #ffffff;
+    --primary: #ff8fb1;
+    --primary-dark: #e56b93;
+    --secondary: #8ab6ff;
+    --accent: #ffd47a;
+    --text: #3a3a4a;
+    --muted: #8a8aa0;
+    --border: #ececf3;
+    --shadow: 0 8px 24px rgba(180, 160, 200, 0.15);
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+                 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    color: var(--text);
+    background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 50%, var(--bg3) 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+  header.top {
+    text-align: center;
+    padding: 24px 8px 12px;
+  }
+  header.top h1 {
+    margin: 0;
+    font-size: 26px;
+    letter-spacing: -0.5px;
+  }
+  header.top p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    background: rgba(255,255,255,0.6);
+    border-radius: var(--radius);
+    padding: 6px;
+    margin: 16px auto 20px;
+    max-width: 360px;
+    border: 1px solid var(--border);
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 10px 14px;
+    border: none;
+    background: transparent;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .tab-btn.active {
+    background: white;
+    color: var(--primary-dark);
+    box-shadow: 0 2px 8px rgba(255,143,177,0.25);
+  }
+  .lock-icon { font-size: 12px; opacity: 0.7; }
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card .sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  input[type="text"], input[type="password"], textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-size: 15px;
+    font-family: inherit;
+    background: #fafafd;
+    transition: border-color 0.2s, background 0.2s;
+    outline: none;
+  }
+  input:focus, textarea:focus {
+    border-color: var(--primary);
+    background: white;
+  }
+  textarea { min-height: 160px; resize: vertical; line-height: 1.6; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+    font-family: inherit;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--primary);
+    color: white;
+    box-shadow: 0 4px 14px rgba(255,143,177,0.4);
+  }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-secondary {
+    background: var(--secondary);
+    color: white;
+  }
+  .btn-secondary:hover { background: #6f9ee8; }
+  .btn-ghost {
+    background: #f2f2f8;
+    color: var(--text);
+  }
+  .btn-danger {
+    background: #ffe0e0;
+    color: #c94848;
+  }
+  .btn-sm { padding: 8px 12px; font-size: 13px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .row .btn { flex: 1; min-width: 120px; }
+  .field { margin-bottom: 14px; }
+
+  .result-table-wrap {
+    max-height: 360px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-top: 12px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    background: #f7f5fb;
+    font-weight: 700;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  td.code { font-family: 'Menlo', monospace; font-weight: 700; color: var(--primary-dark); }
+  tr:last-child td { border-bottom: none; }
+
+  .hint {
+    background: #fffbe8;
+    border-left: 4px solid var(--accent);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #7a6a2f;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+  .hint.warn {
+    background: #ffe8e8;
+    border-left-color: #ff7a7a;
+    color: #b84545;
+  }
+  .hint.info {
+    background: #e8f2ff;
+    border-left-color: var(--secondary);
+    color: #3b5a8a;
+  }
+
+  /* 잠금 화면 */
+  .lock-screen {
+    text-align: center;
+    padding: 20px 10px;
+  }
+  .lock-screen .big-icon {
+    font-size: 56px;
+    margin-bottom: 8px;
+    animation: gentleBounce 2s ease-in-out infinite;
+  }
+  @keyframes gentleBounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .lock-screen h2 {
+    justify-content: center;
+    margin-bottom: 4px;
+  }
+  .lock-screen .form-wrap {
+    max-width: 320px;
+    margin: 20px auto 0;
+    text-align: left;
+  }
+  .badge-locked {
+    display: inline-block;
+    padding: 3px 10px;
+    background: #f2f2f8;
+    color: var(--muted);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* 카드 뒤집기 애니메이션 */
+  .flip-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(60, 40, 80, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+    animation: fadeBg 0.3s ease;
+  }
+  .flip-overlay.show { display: flex; }
+  @keyframes fadeBg {
+    from { background: rgba(60,40,80,0); }
+    to   { background: rgba(60,40,80,0.55); }
+  }
+  .flip-scene {
+    width: 100%;
+    max-width: 340px;
+    height: 460px;
+    perspective: 1200px;
+  }
+  .flip-card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 1s cubic-bezier(0.4, 0.0, 0.2, 1);
+    cursor: pointer;
+  }
+  .flip-card.flipped { transform: rotateY(180deg); }
+  .flip-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 24px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+  }
+  .flip-front {
+    background: linear-gradient(160deg, #ffb6d0 0%, #ffd6a5 100%);
+    color: white;
+  }
+  .flip-front .emoji { font-size: 80px; margin-bottom: 10px; }
+  .flip-front .label { font-size: 16px; opacity: 0.95; }
+  .flip-front .name-on-card {
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 12px;
+    background: rgba(255,255,255,0.25);
+    padding: 6px 14px;
+    border-radius: 20px;
+  }
+  .flip-front .hint-text {
+    margin-top: 20px;
+    font-size: 13px;
+    opacity: 0.9;
+  }
+  .flip-back {
+    background: linear-gradient(160deg, #ffffff 0%, #fff0f5 100%);
+    color: var(--text);
+    transform: rotateY(180deg);
+  }
+  .flip-back .top-label {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .flip-back .name-target {
+    font-size: 34px;
+    font-weight: 800;
+    color: var(--primary-dark);
+    margin: 12px 0;
+    animation: pop 0.6s 0.3s both;
+  }
+  @keyframes pop {
+    0% { transform: scale(0.5); opacity: 0; }
+    60% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+  .flip-back .secret {
+    margin-top: 16px;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .flip-back .close-btn { margin-top: 24px; }
+  .flip-back .heart-decor { font-size: 40px; margin-bottom: 4px; }
+
+  @media print {
+    body { background: white; }
+    .no-print { display: none !important; }
+    .card { box-shadow: none; border: 1px solid #ccc; }
+  }
+  @media (max-width: 480px) {
+    header.top h1 { font-size: 22px; }
+    .card { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="top">
+    <h1>🎁 우리 반 마니또 확인소</h1>
+    <p>비밀을 지켜주세요! 마니또를 향한 따뜻한 마음이 전해지도록 💌</p>
+  </header>
+
+  <div class="tabs no-print">
+    <button class="tab-btn active" data-tab="student">🙋 학생 확인</button>
+    <button class="tab-btn" data-tab="admin">👩‍🏫 선생님 <span class="lock-icon" id="lockIndicator">🔒</span></button>
+  </div>
+
+  <!-- ================= 학생 확인 화면 ================= -->
+  <section id="tab-student">
+    <div class="card">
+      <h2>내 마니또는 누구일까? 🤔</h2>
+      <p class="sub">이름과 선생님께 받은 확인 코드를 입력해주세요.</p>
+      <div id="noMatchWarn" class="hint warn" style="display:none;">
+        아직 선생님이 마니또 매칭을 완료하지 않았어요. 잠시만 기다려주세요!
+      </div>
+      <div class="field">
+        <label for="stuName">내 이름</label>
+        <input type="text" id="stuName" placeholder="예) 김철수" autocomplete="off"/>
+      </div>
+      <div class="field">
+        <label for="stuCode">확인 코드</label>
+        <input type="text" id="stuCode" placeholder="선생님이 알려주신 4자리 코드" autocomplete="off" maxlength="8"/>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" id="btnReveal">🎉 마니또 확인하기</button>
+      <div id="stuError" class="hint warn" style="display:none; margin-top:12px;"></div>
+    </div>
+  </section>
+
+  <!-- ================= 선생님 화면 ================= -->
+  <section id="tab-admin" style="display:none;">
+
+    <!-- 최초 비밀번호 설정 화면 -->
+    <div class="card lock-screen" id="setupScreen" style="display:none;">
+      <div class="big-icon">🔐</div>
+      <h2>선생님 비밀번호 설정</h2>
+      <p class="sub">처음 사용하시네요! 앞으로 선생님 모드에서 사용할 비밀번호를 설정해주세요.</p>
+      <div class="hint info" style="text-align:left;">
+        · 비밀번호는 이 브라우저에 <b>암호화(해시)</b>되어 저장돼요.<br>
+        · 잊어버리면 초기화만 가능하며, 매칭 결과도 함께 삭제됩니다.<br>
+        · 최소 4자 이상 권장합니다.
+      </div>
+      <div class="form-wrap">
+        <div class="field">
+          <label for="setupPw1">새 비밀번호</label>
+          <input type="password" id="setupPw1" placeholder="4자 이상" autocomplete="new-password"/>
+        </div>
+        <div class="field">
+          <label for="setupPw2">비밀번호 확인</label>
+          <input type="password" id="setupPw2" placeholder="한 번 더 입력" autocomplete="new-password"/>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" id="btnSetupPw">비밀번호 설정하기</button>
+      </div>
+    </div>
+
+    <!-- 로그인(잠금) 화면 -->
+    <div class="card lock-screen" id="loginScreen" style="display:none;">
+      <div class="big-icon">🔒</div>
+      <h2>선생님 모드 <span class="badge-locked">잠금</span></h2>
+      <p class="sub">선생님만 접근할 수 있어요. 비밀번호를 입력해주세요.</p>
+      <div class="form-wrap">
+        <div class="field">
+          <label for="loginPw">비밀번호</label>
+          <input type="password" id="loginPw" placeholder="선생님 비밀번호" autocomplete="current-password"/>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" id="btnLogin">🔓 잠금 해제</button>
+        <div id="loginError" class="hint warn" style="display:none; margin-top:12px;"></div>
+        <div style="text-align:center; margin-top:14px;">
+          <button class="btn btn-ghost btn-sm" id="btnForgotPw">비밀번호를 잊었어요</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 인증된 관리자 화면 -->
+    <div id="adminAuthed" style="display:none;">
+      <div class="card">
+        <h2>
+          <span>👩‍🏫 선생님 초기 설정</span>
+          <button class="btn btn-ghost btn-sm" id="btnLogout">🔒 잠그기</button>
+        </h2>
+        <p class="sub">학생 이름을 한 줄에 한 명씩 입력하거나 붙여넣기 해주세요.</p>
+        <div class="hint">
+          · 최소 <b>2명 이상</b>이어야 매칭 가능합니다.<br>
+          · 자기 자신을 뽑지 않고, 겹치지 않도록 자동 배정됩니다.<br>
+          · 매칭 결과는 이 브라우저에 저장되며, 다시 매칭하면 새 결과로 바뀝니다.
+        </div>
+        <div class="field">
+          <label for="nameList">학생 명단</label>
+          <textarea id="nameList" placeholder="김철수&#10;이영희&#10;박민수&#10;정수빈&#10;..."></textarea>
+        </div>
+        <div class="row">
+          <button class="btn btn-primary" id="btnMatch">🎲 마니또 매칭 시작</button>
+          <button class="btn btn-danger" id="btnReset">🗑️ 결과 초기화</button>
+        </div>
+        <div style="margin-top:16px; text-align:right;">
+          <button class="btn btn-ghost btn-sm" id="btnChangePw">🔑 비밀번호 변경</button>
+        </div>
+      </div>
+
+      <div class="card" id="resultCard" style="display:none;">
+        <h2>📋 매칭 결과 (선생님 전용)</h2>
+        <p class="sub">각 학생에게 <b>이름</b>과 <b>확인 코드</b>를 알려주세요. 마니또는 절대 알려주지 마세요!</p>
+        <div class="row no-print">
+          <button class="btn btn-secondary" id="btnPrint">🖨️ 인쇄하기</button>
+          <button class="btn btn-ghost" id="btnCopy">📋 표 복사</button>
+          <button class="btn btn-ghost" id="btnDownload">💾 CSV 다운로드</button>
+        </div>
+        <div class="result-table-wrap">
+          <table id="resultTable">
+            <thead>
+              <tr>
+                <th>번호</th>
+                <th>이름</th>
+                <th>확인 코드</th>
+                <th>마니또 (비밀)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- 카드 뒤집기 모달 -->
+<div class="flip-overlay" id="flipOverlay">
+  <div class="flip-scene">
+    <div class="flip-card" id="flipCard">
+      <div class="flip-face flip-front">
+        <div class="emoji">🎁</div>
+        <div class="label">두근두근...</div>
+        <div class="name-on-card" id="cardName">나의 마니또는?</div>
+        <div class="hint-text">카드를 탭하면 열려요 👆</div>
+      </div>
+      <div class="flip-face flip-back">
+        <div class="heart-decor">💝</div>
+        <div class="top-label"><span id="revealMe">OOO</span>님의 마니또는</div>
+        <div class="name-target" id="revealTarget">???</div>
+        <div class="secret">비밀을 지켜주세요! 🤫<br>따뜻한 마음으로 챙겨주기로 약속 🌸</div>
+        <button class="btn btn-primary close-btn" id="btnCloseFlip">닫기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ==================== 상수 & 저장소 ==================== */
+  const STORAGE_KEY = 'manito_matching_v1';
+  const PW_KEY = 'manito_admin_pw_v1';   // 해시 저장
+  const SESSION_KEY = 'manito_admin_session_v1';
+  const FAIL_KEY = 'manito_admin_fail_v1';
+
+  function loadData() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || null; }
+    catch(e) { return null; }
+  }
+  const saveData  = d => localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+  const clearData = () => localStorage.removeItem(STORAGE_KEY);
+
+  /* ==================== SHA-256 해시 ==================== */
+  async function sha256(text) {
+    const buf = new TextEncoder().encode(text);
+    const hash = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(hash))
+      .map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  /* ==================== 인증 상태 ==================== */
+  function hasPassword() {
+    return !!localStorage.getItem(PW_KEY);
+  }
+  function isAuthed() {
+    return sessionStorage.getItem(SESSION_KEY) === '1';
+  }
+  function setAuthed(v) {
+    if (v) sessionStorage.setItem(SESSION_KEY, '1');
+    else sessionStorage.removeItem(SESSION_KEY);
+    updateLockIndicator();
+  }
+  function updateLockIndicator() {
+    const el = document.getElementById('lockIndicator');
+    if (!el) return;
+    el.textContent = isAuthed() ? '🔓' : '🔒';
+  }
+
+  /* ==================== 로그인 실패 잠금 ==================== */
+  function getFailState() {
+    try { return JSON.parse(localStorage.getItem(FAIL_KEY)) || { count: 0, until: 0 }; }
+    catch(e) { return { count: 0, until: 0 }; }
+  }
+  function setFailState(s) { localStorage.setItem(FAIL_KEY, JSON.stringify(s)); }
+  function isLockedOut() { return Date.now() < getFailState().until; }
+
+  /* ==================== 탭 전환 ==================== */
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const tab = btn.dataset.tab;
+      document.getElementById('tab-student').style.display = (tab === 'student') ? '' : 'none';
+      document.getElementById('tab-admin').style.display   = (tab === 'admin')   ? '' : 'none';
+      if (tab === 'admin') renderAdminTab();
+    });
+  });
+
+  /* ==================== 선생님 탭 렌더링 ==================== */
+  function renderAdminTab() {
+    const setup = document.getElementById('setupScreen');
+    const login = document.getElementById('loginScreen');
+    const authed = document.getElementById('adminAuthed');
+    setup.style.display = 'none';
+    login.style.display = 'none';
+    authed.style.display = 'none';
+
+    if (!hasPassword()) {
+      setup.style.display = '';
+      setTimeout(() => document.getElementById('setupPw1').focus(), 50);
+    } else if (!isAuthed()) {
+      login.style.display = '';
+      document.getElementById('loginError').style.display = 'none';
+      setTimeout(() => document.getElementById('loginPw').focus(), 50);
+    } else {
+      authed.style.display = '';
+      renderAdminResult();
+    }
+  }
+
+  /* ==================== 비밀번호 설정 (최초) ==================== */
+  document.getElementById('btnSetupPw').addEventListener('click', async () => {
+    const p1 = document.getElementById('setupPw1').value;
+    const p2 = document.getElementById('setupPw2').value;
+    if (p1.length < 4) return alert('⚠️ 비밀번호는 최소 4자 이상이어야 해요.');
+    if (p1 !== p2) return alert('⚠️ 두 비밀번호가 일치하지 않아요.');
+    const hash = await sha256(p1);
+    localStorage.setItem(PW_KEY, hash);
+    setAuthed(true);
+    document.getElementById('setupPw1').value = '';
+    document.getElementById('setupPw2').value = '';
+    alert('✅ 비밀번호가 설정되었습니다!');
+    renderAdminTab();
+  });
+
+  /* ==================== 로그인 ==================== */
+  const $loginPw = document.getElementById('loginPw');
+  const $btnLogin = document.getElementById('btnLogin');
+  const $loginError = document.getElementById('loginError');
+
+  async function attemptLogin() {
+    if (isLockedOut()) {
+      const sec = Math.ceil((getFailState().until - Date.now()) / 1000);
+      showLoginError(`잠시 후 다시 시도해주세요. (${sec}초 남음)`);
+      return;
+    }
+    const pw = $loginPw.value;
+    if (!pw) return showLoginError('비밀번호를 입력해주세요.');
+    const hash = await sha256(pw);
+    const stored = localStorage.getItem(PW_KEY);
+    if (hash === stored) {
+      setFailState({ count: 0, until: 0 });
+      setAuthed(true);
+      $loginPw.value = '';
+      renderAdminTab();
+    } else {
+      const s = getFailState();
+      s.count += 1;
+      if (s.count >= 3) {
+        s.until = Date.now() + 30000; // 30초 잠금
+        s.count = 0;
+        showLoginError('3회 실패했어요. 30초 후 다시 시도해주세요.');
+      } else {
+        showLoginError(`비밀번호가 틀렸어요. (${s.count}/3)`);
+      }
+      setFailState(s);
+    }
+  }
+  function showLoginError(msg) {
+    $loginError.textContent = '⚠️ ' + msg;
+    $loginError.style.display = '';
+  }
+  $btnLogin.addEventListener('click', attemptLogin);
+  $loginPw.addEventListener('keydown', e => { if (e.key === 'Enter') attemptLogin(); });
+
+  /* ==================== 비밀번호 잊음 (초기화) ==================== */
+  document.getElementById('btnForgotPw').addEventListener('click', () => {
+    const ok = confirm(
+      '⚠️ 비밀번호를 초기화하시겠어요?\n\n' +
+      '· 저장된 비밀번호가 삭제됩니다.\n' +
+      '· 매칭 결과와 학생 명단도 함께 삭제됩니다.\n' +
+      '· 이 작업은 되돌릴 수 없습니다.'
+    );
+    if (!ok) return;
+    const ok2 = confirm('정말 확실한가요? 모든 데이터가 사라집니다.');
+    if (!ok2) return;
+    localStorage.removeItem(PW_KEY);
+    localStorage.removeItem(FAIL_KEY);
+    clearData();
+    setAuthed(false);
+    alert('초기화되었습니다. 비밀번호를 다시 설정해주세요.');
+    renderAdminTab();
+  });
+
+  /* ==================== 로그아웃 & 비밀번호 변경 ==================== */
+  document.getElementById('btnLogout').addEventListener('click', () => {
+    setAuthed(false);
+    renderAdminTab();
+  });
+
+  document.getElementById('btnChangePw').addEventListener('click', async () => {
+    const cur = prompt('현재 비밀번호를 입력해주세요.');
+    if (cur === null) return;
+    const curHash = await sha256(cur);
+    if (curHash !== localStorage.getItem(PW_KEY)) return alert('❌ 현재 비밀번호가 틀렸어요.');
+    const n1 = prompt('새 비밀번호를 입력해주세요. (4자 이상)');
+    if (n1 === null) return;
+    if (!n1 || n1.length < 4) return alert('⚠️ 4자 이상이어야 해요.');
+    const n2 = prompt('새 비밀번호를 한 번 더 입력해주세요.');
+    if (n2 === null) return;
+    if (n1 !== n2) return alert('⚠️ 두 비밀번호가 일치하지 않아요.');
+    localStorage.setItem(PW_KEY, await sha256(n1));
+    alert('✅ 비밀번호가 변경되었습니다.');
+  });
+
+  /* ==================== 매칭 알고리즘 (Sattolo) ==================== */
+  function sattoloShuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * i);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function generateCode() {
+    return String(Math.floor(1000 + Math.random() * 9000));
+  }
+  function makeMatching(names) {
+    const clean = names.map(n => n.trim()).filter(Boolean);
+    const unique = [...new Set(clean)];
+    if (unique.length < 2) throw new Error('학생이 최소 2명 이상이어야 합니다.');
+    const shuffled = sattoloShuffle(unique);
+    for (let i = 0; i < unique.length; i++) {
+      if (unique[i] === shuffled[i]) return makeMatching(names);
+    }
+    const codes = new Set();
+    const entries = unique.map((name, i) => {
+      let code;
+      do { code = generateCode(); } while (codes.has(code));
+      codes.add(code);
+      return { idx: i + 1, name, code, target: shuffled[i] };
+    });
+    return { createdAt: Date.now(), entries };
+  }
+
+  /* ==================== 관리자 기능 ==================== */
+  const $nameList = document.getElementById('nameList');
+  const $resultCard = document.getElementById('resultCard');
+  const $tbody = document.querySelector('#resultTable tbody');
+
+  document.getElementById('btnMatch').addEventListener('click', () => {
+    const names = $nameList.value.split(/\r?\n|,/);
+    try {
+      const data = makeMatching(names);
+      saveData(data);
+      renderAdminResult();
+      alert('✨ 매칭이 완료되었습니다! 아래 표를 확인해 학생들에게 코드를 나눠주세요.');
+    } catch (e) { alert('⚠️ ' + e.message); }
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    if (confirm('정말 매칭 결과를 초기화할까요? 되돌릴 수 없습니다.')) {
+      clearData();
+      renderAdminResult();
+    }
+  });
+
+  function renderAdminResult() {
+    const data = loadData();
+    if (!data || !data.entries?.length) {
+      $resultCard.style.display = 'none';
+      return;
+    }
+    $resultCard.style.display = '';
+    $tbody.innerHTML = '';
+    data.entries.forEach(e => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${e.idx}</td>
+        <td>${escapeHtml(e.name)}</td>
+        <td class="code">${e.code}</td>
+        <td>${escapeHtml(e.target)}</td>
+      `;
+      $tbody.appendChild(tr);
+    });
+    if (!$nameList.value.trim()) {
+      $nameList.value = data.entries.map(e => e.name).join('\n');
+    }
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, ch => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[ch]));
+  }
+
+  document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+  document.getElementById('btnCopy').addEventListener('click', async () => {
+    const data = loadData(); if (!data) return;
+    const lines = ['번호\t이름\t확인코드\t마니또'];
+    data.entries.forEach(e => lines.push(`${e.idx}\t${e.name}\t${e.code}\t${e.target}`));
+    const text = lines.join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      alert('📋 복사 완료! 엑셀이나 문서에 붙여넣기 하세요.');
+    } catch(e) {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      alert('📋 복사 완료!');
+    }
+  });
+
+  document.getElementById('btnDownload').addEventListener('click', () => {
+    const data = loadData(); if (!data) return;
+    let csv = '\uFEFF번호,이름,확인코드,마니또\n';
+    data.entries.forEach(e => csv += `${e.idx},"${e.name}","${e.code}","${e.target}"\n`);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = '마니또_매칭결과.csv';
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a); URL.revokeObjectURL(url);
+  });
+
+  /* ==================== 학생 확인 ==================== */
+  const $stuName = document.getElementById('stuName');
+  const $stuCode = document.getElementById('stuCode');
+  const $btnReveal = document.getElementById('btnReveal');
+  const $stuError = document.getElementById('stuError');
+  const $noMatchWarn = document.getElementById('noMatchWarn');
+
+  function checkAvailability() {
+    const data = loadData();
+    $noMatchWarn.style.display = (!data || !data.entries?.length) ? '' : 'none';
+  }
+  checkAvailability();
+
+  function showError(msg) {
+    $stuError.textContent = msg;
+    $stuError.style.display = '';
+    setTimeout(() => $stuError.style.display = 'none', 4000);
+  }
+
+  $btnReveal.addEventListener('click', () => {
+    const name = $stuName.value.trim();
+    const code = $stuCode.value.trim();
+    if (!name || !code) return showError('이름과 확인 코드를 모두 입력해주세요.');
+    const data = loadData();
+    if (!data) return showError('아직 매칭이 완료되지 않았어요.');
+    const match = data.entries.find(e => e.name === name && e.code === code);
+    if (!match) return showError('이름 또는 확인 코드가 일치하지 않아요. 선생님께 다시 확인해주세요!');
+    openReveal(match.name, match.target);
+  });
+
+  [$stuName, $stuCode].forEach(el => {
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') $btnReveal.click(); });
+  });
+
+  /* ==================== 카드 뒤집기 ==================== */
+  const $overlay = document.getElementById('flipOverlay');
+  const $flipCard = document.getElementById('flipCard');
+  const $cardName = document.getElementById('cardName');
+  const $revealMe = document.getElementById('revealMe');
+  const $revealTarget = document.getElementById('revealTarget');
+
+  function openReveal(myName, targetName) {
+    $cardName.textContent = myName + ' 님의 카드';
+    $revealMe.textContent = myName;
+    $revealTarget.textContent = targetName;
+    $flipCard.classList.remove('flipped');
+    $overlay.classList.add('show');
+    setTimeout(() => $flipCard.classList.add('flipped'), 900);
+  }
+  $flipCard.addEventListener('click', () => $flipCard.classList.toggle('flipped'));
+  document.getElementById('btnCloseFlip').addEventListener('click', (e) => {
+    e.stopPropagation();
+    $overlay.classList.remove('show');
+    $stuCode.value = '';
+  });
+  $overlay.addEventListener('click', (e) => {
+    if (e.target === $overlay) {
+      $overlay.classList.remove('show');
+      $stuCode.value = '';
+    }
+  });
+
+  /* ==================== 초기 렌더 ==================== */
+  updateLockIndicator();
+</script>
+</body>
+</html>
